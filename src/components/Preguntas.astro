@@ -1,0 +1,66 @@
+---
+import Icono from './Icono.astro';
+import { mensajeGeneral, oficinas, preguntas, wa } from '../data/sitio';
+---
+<section id="faq" class="border-t border-linea bg-white py-20 lg:py-28">
+  <div class="marco grid gap-x-16 gap-y-10 lg:grid-cols-[5fr_7fr]">
+    <div class="lg:sticky lg:top-28 lg:self-start" data-aparece>
+      <h2 class="text-[clamp(2.25rem,5vw,4rem)] leading-[1.01]">Preguntas frecuentes</h2>
+      <p class="mt-5 max-w-[24rem] text-lg">Cotizar, cambiar de compañía o resolver un siniestro. Si tu pregunta no está, escribinos.</p>
+      <a href={wa(oficinas[0].whatsapp, mensajeGeneral)} data-elegir data-mensaje={mensajeGeneral} data-tema="Tu consulta" target="_blank" rel="noopener" class="boton boton-linea mt-6">
+        <Icono n="whatsapp" class="size-5 text-electrico" />Hacer una consulta
+      </a>
+    </div>
+    <div id="acordeon" class="border-t border-linea" data-aparece>
+      {preguntas.map(({ p, r }, i) => (
+        <div class="pregunta border-b border-linea" data-abierta={String(i === 0)}>
+          <h3 class="text-lg sm:text-xl">
+            <button type="button" id={`p-${i}`} aria-expanded={String(i === 0)} aria-controls={`r-${i}`} class="flex w-full items-center justify-between gap-6 py-6 text-left">
+              {p}<Icono n="mas" class="signo size-6 text-electrico" />
+            </button>
+          </h3>
+          <div id={`r-${i}`} role="region" aria-labelledby={`p-${i}`} class="respuesta">
+            <div class="min-h-0 overflow-hidden"><div class="space-y-3 pb-7 pr-10">{r.map((t) => <p>{t}</p>)}</div></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .respuesta {
+    display: grid; grid-template-rows: 1fr;
+    transition: grid-template-rows 420ms var(--ease-out), opacity 320ms ease 60ms, visibility 0s;
+  }
+  /* Sin JavaScript quedan todas abiertas */
+  :global(.js) [data-abierta='false'] .respuesta {
+    grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+    transition: grid-template-rows 340ms var(--ease-out), opacity 180ms ease, visibility 0s 340ms;
+  }
+  .pregunta :global(.signo) { transition: transform 420ms var(--ease-out); }
+  /* 135° en vez de 45°: el giro se nota y termina igual en cruz */
+  [data-abierta='true'] :global(.signo) { transform: rotate(135deg); }
+  .pregunta button { transition: color 180ms ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .pregunta button:hover { color: var(--color-electrico); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .respuesta { transition: opacity 200ms ease !important; }
+  }
+</style>
+
+<script>
+  const preguntas = document.querySelectorAll<HTMLElement>('.pregunta');
+  document.getElementById('acordeon')!.addEventListener('click', (e) => {
+    const elegida = (e.target as Element).closest('button')?.closest<HTMLElement>('.pregunta');
+    if (!elegida) return;
+    const abrir = elegida.dataset.abierta !== 'true';
+    // Una sola abierta a la vez.
+    preguntas.forEach((p) => {
+      const v = p === elegida && abrir;
+      p.dataset.abierta = String(v);
+      p.querySelector('button')!.setAttribute('aria-expanded', String(v));
+    });
+  });
+</script>

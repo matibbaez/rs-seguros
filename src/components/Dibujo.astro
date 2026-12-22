@@ -1,0 +1,31 @@
+---
+// Ilustraciones propias, con el mismo trazo que el auto y bajo la curva del logo.
+// Cada una lleva una sola pieza plena en azul.
+interface Props { n: string; class?: string }
+const { n, class: c } = Astro.props;
+const dibujos: Record<string, string> = {
+  moto: `<g class="pleno"><path d="M84 51q8-15 28-15l23 4q-2 15-19 18H88Z"/></g>
+    <circle cx="42" cy="88" r="25"/><circle cx="42" cy="88" r="5"/><circle cx="160" cy="88" r="25"/><circle cx="160" cy="88" r="5"/>
+    <path d="M84 51q-14-6-36-7-8-1-14-7l-5 5q8 13 27 14l32 2M160 88 137 33M137 33l-15-5M137 33l5-9M42 88l48-8M133 46l-15 20M66 56l-14 26M133 73q12-17 37-11"/>
+    <path d="M90 64h28l-4 24H94ZM93 72h23M93 80h22M100 88q-6 10-20 11l-38 3"/><circle cx="147" cy="44" r="7"/>`,
+  hogar: `<g class="pleno"><path d="M62 104V76h24v28Z"/></g>
+    <path d="M12 104h176M34 104V58M114 104V58M172 104V58M26 65l48-41 48 41M74 24h68l38 34h-66M126 24V10h13v14"/>
+    <path d="M128 71h30v19h-30ZM143 71v19"/><circle cx="74" cy="53" r="7"/><path d="M80 90h.1"/>`,
+  comercio: `<g class="pleno"><path d="M14 50l10-22h82l10 22a8.5 8.5 0 0 1-17 0 8.5 8.5 0 0 1-17 0 8.5 8.5 0 0 1-17 0 8.5 8.5 0 0 1-17 0 8.5 8.5 0 0 1-17 0 8.5 8.5 0 0 1-17 0Z"/></g>
+    <path d="M8 104h184M22 104V60M108 104V60M74 104V70h22v34M32 70h32v20H32Z"/>
+    <path d="M108 104V64l24-15v15l24-15v15l24-15v55M118 57V18h12v32M120 78h10M140 78h10M160 78h10M120 90h10M140 90h10M160 90h10"/>`,
+  personas: `<g class="pleno"><path d="M68 46a32 32 0 0 1 64 0Z"/></g>
+    <path d="M58 46h84M74 46v10a26 26 0 0 0 52 0V46M88 78v8q12 11 24 0v-8M88 82l-22 7q-24 6-26 23M112 82l22 7q24 6 26 23M74 87l12 25M126 87l-12 25M32 112h136"/>
+    <path stroke="#fff" d="M92 20v15M108 20v15"/>`,
+};
+---
+<div class:list={['dibujo', c]} aria-hidden="true">
+  <svg viewBox="204 135 935 218" class="mx-auto w-full text-[#DCE6F2]" fill="currentColor">
+    <path d="M204 351C330 215 545 136 740 136c190 0 330 75 398 217h-129C935 228 800 166 634 175l-90 42C410 217 290 268 204 351Z" />
+    <path d="M634 175c150 0 262 62 322 178H828C765 262 660 217 544 217Z" />
+  </svg>
+  <svg viewBox="0 0 200 116" class="mx-auto mt-1.5 w-[84%] text-noche" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" set:html={dibujos[n]} />
+</div>
+<style is:global>
+  .dibujo .pleno { fill: var(--color-electrico); stroke: var(--color-electrico); }
+</style>

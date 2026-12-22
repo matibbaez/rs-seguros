@@ -1,0 +1,58 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Icono from './Icono.astro';
+import { horarioCorto, mensajeGeneral, oficinas, wa } from '../data/sitio';
+
+// Foto opcional: src/assets/oficinas/<id>.jpg
+const archivos = import.meta.glob<ImageMetadata>('../assets/oficinas/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
+const foto = (id: string) => Object.entries(archivos).find(([ruta]) => ruta.includes(`/${id}.`))?.[1];
+---
+<section id="oficinas" class="py-20 lg:py-32">
+  <div class="marco">
+    <h2 class="titulo max-w-[17ch]" data-aparece>Vení a la oficina que te quede más cerca</h2>
+    <div class="mt-14 lg:mt-24">
+      {oficinas.map((o) => {
+        const img = foto(o.id);
+        return (
+          <article class="grid gap-y-8 border-t border-slate-200 py-10 last:pb-0 lg:grid-cols-12 lg:py-16" data-aparece>
+            <div class="lg:col-span-8 lg:pr-12">
+              <h3 class="-ml-[0.04em] text-[clamp(2.75rem,8.6vw,7rem)] leading-[0.95] tracking-[-0.045em]">{o.nombre}</h3>
+              {img && <Image src={img} alt={`Oficina de RS Seguros en ${o.nombre}`} widths={[480, 800, 1200, 1600]} sizes="(min-width: 64rem) 46rem, 100vw" class="mt-8 aspect-video w-full rounded-2xl object-cover lg:mt-10" />}
+            </div>
+            <div class="flex flex-col items-start lg:col-span-4 lg:border-l lg:border-slate-200 lg:pl-10">
+              <address class="text-xl font-semibold not-italic leading-snug text-noche">{o.direccion}</address>
+              <p class="mt-2">{horarioCorto}</p>
+              <p class="tabular-nums">{o.telefono}</p>
+              <p class="estado mt-2 flex items-center gap-2 text-sm font-semibold" hidden><i aria-hidden="true"></i><span></span></p>
+              <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-auto lg:pt-8">
+                <a href={wa(o.whatsapp, mensajeGeneral)} target="_blank" rel="noopener" class="boton boton-azul" aria-label={`WhatsApp de la oficina de ${o.nombre}`}><Icono n="whatsapp" />WhatsApp</a>
+                <a href={o.mapa} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1.5 font-semibold text-noche" aria-label={`Cómo llegar a la oficina de ${o.nombre} con Google Maps`}>
+                  <span class="subrayado">Cómo llegar</span><Icono n="afuera" class="size-4" />
+                </a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+<style>
+  .estado i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-acero); }
+  .estado[data-abierto='true'] { color: var(--color-electrico); }
+  .estado[data-abierto='true'] i { background: currentColor; }
+</style>
+<script>
+  import { estaAbierto } from '../data/sitio';
+  const pintar = () => {
+    const abierto = estaAbierto(new Date());
+    document.querySelectorAll<HTMLElement>('.estado').forEach((e) => {
+      e.dataset.abierto = String(abierto);
+      e.querySelector('span')!.textContent = abierto ? 'Abierto ahora' : 'Cerrado ahora';
+      e.hidden = false;
+    });
+  };
+  pintar();
+  setInterval(pintar, 60_000);
+</script>

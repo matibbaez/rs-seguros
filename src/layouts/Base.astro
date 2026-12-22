@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import { negocio, oficinas } from '../data/sitio';
+interface Props { titulo: string; descripcion: string }
+const { titulo, descripcion } = Astro.props;
+const url = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const imagen = Astro.site ? new URL('/og.png', Astro.site).href : undefined;
+const datos = {
+  '@context': 'https://schema.org',
+  '@graph': oficinas.map((o) => ({
+    '@type': 'InsuranceAgency',
+    name: `${negocio.nombre} ${o.nombre}`,
+    telephone: `+${o.whatsapp}`,
+    ...(url && { url }),
+    ...(imagen && { image: imagen }),
+    hasMap: o.mapa,
+    address: { '@type': 'PostalAddress', streetAddress: o.direccion, addressLocality: o.nombre, addressRegion: 'Buenos Aires', addressCountry: 'AR' },
+    openingHoursSpecification: [
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '19:00' },
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '13:00' },
+    ],
+  })),
+};
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#F8FAFC" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {url && <link rel="canonical" href={url} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content={negocio.nombre} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    {url && <meta property="og:url" content={url} />}
+    {imagen && <meta property="og:image" content={imagen} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(datos)} />
+  </head>
+  <body>
+    <a href="#contenido" class="boton boton-azul fixed left-4 top-3 z-[70] -translate-y-24 focus:translate-y-0">Saltar al contenido</a>
+    <slot />
+    <script>import '../scripts/scroll';</script>
+  </body>
+</html>

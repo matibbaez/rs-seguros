@@ -1,0 +1,131 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Icono from './Icono.astro';
+import { horarios, mensajeGeneral, oficinas, wa } from '../data/sitio';
+const enlaces = [
+  ['#por-que', 'Por qué RS'],
+  ['#coberturas', 'Coberturas'],
+  ['#companias', 'Compañías'],
+  ['#oficinas', 'Sucursales'],
+  ['#faq', 'Preguntas'],
+];
+---
+<header id="encabezado" class="sticky top-0 z-50 border-b border-slate-200/60 bg-white/85 backdrop-blur-md">
+  <div class="marco flex h-18 items-center justify-between gap-6 lg:h-20">
+    <a href="#inicio" aria-label="RS Seguros, inicio" class="shrink-0 py-1">
+      <Image src={logo} alt="RS Seguros" height={128} loading="eager" class="h-13 w-auto lg:h-15" />
+    </a>
+    <nav aria-label="Principal" class="hidden items-center gap-8 text-[0.9375rem] font-medium text-noche lg:flex">
+      {enlaces.map(([h, t]) => <a href={h} class="subrayado">{t}</a>)}
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href="#cotizar" class="boton boton-azul min-h-11 px-4 text-[0.9375rem]">Cotizar</a>
+      <button type="button" id="menu-boton" class="hamburguesa -mr-2 grid size-12 place-items-center rounded-xl text-noche lg:hidden" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú">
+        <span class="rayas" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Fuera del header: su backdrop-filter limitaría el panel a la altura de la barra. -->
+<nav id="menu" aria-label="Menú" data-abierto="false" data-lenis-prevent class="menu oscuro fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-noche/95 pt-18 text-plata backdrop-blur-xl lg:hidden">
+  <div class="marco flex min-h-full flex-col justify-between gap-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
+    <ul>
+      {enlaces.map(([h, t], i) => (
+        <li class="paso border-b border-white/12" style={`--i:${i}`}>
+          <a href={h} class="display flex min-h-16 items-center justify-between py-3 text-[1.75rem] active:text-plata">
+            {t}<Icono n="flecha" class="size-6 text-acero" />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div>
+      <dl class="paso mb-5 grid gap-1 text-[0.9375rem]" style={`--i:${enlaces.length}`}>
+        {horarios.map((h) => (
+          <div class="flex justify-between gap-4"><dt>{h.dias}</dt><dd class="font-semibold tabular-nums text-white">{h.horas}</dd></div>
+        ))}
+      </dl>
+      <div class="grid gap-2.5">
+        {oficinas.map((o, i) => (
+          <div class="paso" style={`--i:${enlaces.length + 1 + i}`}>
+            <a href={wa(o.whatsapp, mensajeGeneral)} target="_blank" rel="noopener" class:list={['boton min-h-14 w-full', i === 0 ? 'boton-azul' : 'boton-claro']}>
+              <Icono n="whatsapp" />WhatsApp {o.nombre}
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+  header { transition: background-color 240ms ease; }
+  header:has([aria-expanded='true']) { background: #fff; }
+
+  /* Hamburguesa que se transforma en cruz */
+  .rayas { position: relative; display: block; width: 24px; height: 18px; }
+  .rayas i {
+    position: absolute; left: 0; top: 8px; width: 100%; height: 2px; border-radius: 2px; background: currentColor;
+    transition: transform 340ms var(--ease-in-out), opacity 200ms ease;
+  }
+  .rayas i:nth-child(1) { transform: translateY(-7px); }
+  .rayas i:nth-child(3) { transform: translateY(7px); }
+  [aria-expanded='true'] .rayas i:nth-child(1) { transform: rotate(45deg); }
+  [aria-expanded='true'] .rayas i:nth-child(2) { transform: scaleX(0); opacity: 0; }
+  [aria-expanded='true'] .rayas i:nth-child(3) { transform: rotate(-45deg); }
+
+  /* Panel: al cerrar todo sale junto y más rápido que al entrar */
+  .menu {
+    visibility: hidden; opacity: 0; transform: translateY(-16px);
+    transition: opacity 220ms ease, transform 260ms var(--ease-out), visibility 0s 260ms;
+  }
+  .menu[data-abierto='true'] {
+    visibility: visible; opacity: 1; transform: none;
+    transition: opacity 280ms ease, transform 420ms var(--ease-out), visibility 0s;
+  }
+  .paso { opacity: 0; transform: translateY(18px); transition: opacity 160ms ease, transform 0s 260ms; }
+  .menu[data-abierto='true'] .paso {
+    opacity: 1; transform: none;
+    transition: opacity 380ms ease, transform 520ms var(--ease-out);
+    transition-delay: calc(90ms + var(--i) * 50ms);
+  }
+
+  /* Movimiento reducido: solo fundido, sin desplazamientos */
+  @media (prefers-reduced-motion: reduce) {
+    .menu, .paso { transform: none; }
+    .menu, .menu[data-abierto='true'] { transition-duration: 200ms !important; transition-property: opacity, visibility; transition-delay: 0s; }
+    .menu .paso, .menu[data-abierto='true'] .paso { opacity: 1; transition: none; }
+  }
+</style>
+
+<script>
+  import { frenarScroll, soltarScroll } from '../scripts/scroll';
+
+  const encabezado = document.getElementById('encabezado')!;
+  const boton = document.getElementById('menu-boton')!;
+  const menu = document.getElementById('menu')!;
+  const abierto = () => menu.dataset.abierto === 'true';
+
+  const poner = (v: boolean) => {
+    if (v === abierto()) return;
+    menu.dataset.abierto = String(v);
+    boton.setAttribute('aria-expanded', String(v));
+    boton.setAttribute('aria-label', v ? 'Cerrar menú' : 'Abrir menú');
+    // El resto de la página queda fuera del foco y sin scroll mientras está abierto.
+    for (const el of document.body.children) {
+      if (el !== encabezado && el !== menu && el.tagName !== 'SCRIPT') (el as HTMLElement).inert = v;
+    }
+    document.documentElement.style.overflow = v ? 'hidden' : '';
+    if (v) { menu.scrollTop = 0; frenarScroll(); } else soltarScroll();
+  };
+
+  boton.addEventListener('click', () => poner(!abierto()));
+  for (const zona of [encabezado, menu]) {
+    zona.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) poner(false); });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && abierto()) { poner(false); boton.focus(); }
+  });
+  matchMedia('(min-width: 64rem)').addEventListener('change', () => poner(false));
+</script>

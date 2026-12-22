@@ -1,0 +1,75 @@
+---
+import Icono from './Icono.astro';
+import Arco from './Arco.astro';
+import { oficinas, ramos, wa } from '../data/sitio';
+---
+<section id="inicio" class="overflow-hidden">
+  <div class="marco grid items-center gap-x-16 gap-y-10 pb-20 pt-10 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.12fr_1fr] lg:py-10">
+    <div>
+      <p class="entra inline-flex items-center gap-2 rounded-full border border-plata bg-white py-1.5 pl-3 pr-4 text-sm font-semibold text-marino">
+        <Icono n="pin" class="size-4 text-electrico" />
+        Berazategui y Quilmes, Zona Sur
+      </p>
+      <h1 class="entra mt-6 text-[clamp(2.5rem,5.3vw,4.5rem)] leading-[1.01]" style="--d:60ms">
+        Cuando pasa algo, te responde una persona.
+      </h1>
+      <p class="entra mt-6 max-w-[34rem] text-lg leading-relaxed lg:text-xl lg:leading-relaxed" style="--d:120ms">
+        Comparamos seis compañías para encontrar tu seguro y te acompañamos si tenés un siniestro. Por WhatsApp o en cualquiera de nuestras dos oficinas.
+      </p>
+      <a href="#coberturas" class="entra mt-7 hidden items-center gap-2 font-semibold text-electrico lg:inline-flex" style="--d:180ms">
+        <span class="subrayado">Ver qué cubre cada seguro</span><Icono n="flecha" class="flecha size-4.5" />
+      </a>
+    </div>
+
+    <div id="cotizar" class="relative scroll-mt-4">
+      <Arco parte="arriba" id="hero" class="traza relative z-10 mb-3 ml-auto w-[88%]" />
+      <form id="cotizador" class="oscuro entra rounded-3xl bg-noche p-5 text-plata sm:p-7" style="--d:100ms" aria-labelledby="cotizar-titulo">
+        <h2 id="cotizar-titulo" class="text-2xl">Pedí tu cotización</h2>
+
+        <fieldset class="mt-5">
+          <legend class="mb-2.5 text-sm font-semibold text-plata">¿Qué querés asegurar?</legend>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-6">
+            {ramos.map((r, i) => (
+              <label class:list={['opcion', i < 3 ? 'sm:col-span-2' : 'sm:col-span-3', i === 4 && 'max-sm:col-span-2']}>
+                <input type="radio" name="ramo" value={r.id} data-mensaje={r.mensaje} checked={i === 0} class="sr-only" />
+                <Icono n={r.icono} />{r.corto}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="mt-5">
+          <legend class="mb-2.5 text-sm font-semibold text-plata">¿Con qué oficina?</legend>
+          <div class="grid grid-cols-2 gap-2">
+            {oficinas.map((o, i) => (
+              <label class="opcion flex-col !items-start !gap-1 !py-3">
+                <input type="radio" name="oficina" value={o.id} data-numero={o.whatsapp} checked={i === 0} class="sr-only" />
+                <span class="text-base font-semibold">{o.nombre}</span>
+                <span class="text-[0.8125rem] opacity-85">{o.direccion}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <a id="cotizador-enviar" href={wa(oficinas[0].whatsapp, ramos[0].mensaje)} target="_blank" rel="noopener" class="boton boton-azul mt-6 w-full min-h-14 text-[1.0625rem]">
+          <Icono n="whatsapp" />Cotizar por WhatsApp
+        </a>
+      </form>
+      <Arco parte="abajo" id="hero" class="traza-inversa mt-3 w-[72%]" />
+    </div>
+  </div>
+</section>
+<script>
+  import { wa } from '../data/sitio';
+  const form = document.getElementById('cotizador') as HTMLFormElement;
+  const enviar = document.getElementById('cotizador-enviar') as HTMLAnchorElement;
+  const actualizar = () => {
+    const ramo = form.querySelector<HTMLInputElement>('[name=ramo]:checked')!;
+    const oficina = form.querySelector<HTMLInputElement>('[name=oficina]:checked')!;
+    enviar.href = wa(oficina.dataset.numero!, ramo.dataset.mensaje!);
+  };
+  form.addEventListener('change', actualizar);
+  form.addEventListener('submit', (e) => { e.preventDefault(); enviar.click(); });
+  // El navegador puede restaurar la selección anterior al volver atrás.
+  addEventListener('pageshow', actualizar);
+</script>

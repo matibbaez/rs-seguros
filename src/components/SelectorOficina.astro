@@ -1,0 +1,106 @@
+---
+// Botón flotante y ventana para elegir oficina. La ventana la usan todos los
+// enlaces con [data-elegir]; sin JavaScript abren directo WhatsApp de Berazategui.
+import Icono from './Icono.astro';
+import { mensajeGeneral, oficinas, wa } from '../data/sitio';
+---
+<dialog id="selector" class="selector m-0 mt-auto w-full max-w-none rounded-t-3xl bg-white p-6 text-texto sm:m-auto sm:max-w-[27rem] sm:rounded-3xl sm:p-8" aria-labelledby="selector-titulo">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h2 id="selector-titulo" class="text-2xl">¿Con qué oficina?</h2>
+      <p id="selector-tema" class="mt-1.5"></p>
+    </div>
+    <form method="dialog"><button class="-mr-2 -mt-2 grid size-11 place-items-center rounded-xl text-noche" aria-label="Cerrar"><Icono n="cerrar" class="size-6" /></button></form>
+  </div>
+  <div class="mt-5 grid gap-2.5">
+    {oficinas.map((o) => (
+      <a href={wa(o.whatsapp, mensajeGeneral)} data-numero={o.whatsapp} target="_blank" rel="noopener" class="oficina">
+        <Icono n="whatsapp" class="size-6 text-electrico" />
+        <span class="grow"><span class="block font-semibold text-noche">Oficina {o.nombre}</span><span class="block text-sm">{o.direccion}</span></span>
+        <Icono n="flecha" class="flecha size-5 text-electrico" />
+      </a>
+    ))}
+  </div>
+</dialog>
+
+<div id="flotante" class="fixed bottom-4 right-4 z-30 sm:bottom-6 sm:right-6">
+  <div id="flotante-globo" data-abierto="false" class="globo absolute bottom-[calc(100%+0.75rem)] right-0 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-linea bg-white p-3 shadow-2xl shadow-noche/25">
+    <p class="px-2 pb-2.5 pt-1 text-sm font-semibold text-noche">Escribinos por WhatsApp</p>
+    <div class="grid gap-2">
+      {oficinas.map((o) => (
+        <a href={wa(o.whatsapp, mensajeGeneral)} target="_blank" rel="noopener" class="oficina">
+          <span class="grow"><span class="block font-semibold text-noche">Oficina {o.nombre}</span><span class="block text-sm tabular-nums">{o.telefono}</span></span>
+          <Icono n="flecha" class="flecha size-5 text-electrico" />
+        </a>
+      ))}
+    </div>
+  </div>
+  <button type="button" id="flotante-boton" class="boton boton-azul size-14 rounded-full p-0 shadow-xl shadow-noche/30 ring-2 ring-white" aria-expanded="false" aria-controls="flotante-globo" aria-label="Escribir por WhatsApp: elegir oficina">
+    <Icono n="whatsapp" class="ico-wa size-7" />
+    <Icono n="cerrar" class="ico-x hidden size-7" />
+  </button>
+</div>
+
+<style>
+  .oficina {
+    display: flex; align-items: center; gap: 0.875rem; padding: 0.875rem 1rem; line-height: 1.4;
+    border: 1px solid var(--color-linea); border-radius: 0.875rem;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 160ms var(--ease-out);
+  }
+  .oficina:active { transform: scale(0.98); }
+  @media (hover: hover) and (pointer: fine) {
+    .oficina:hover { border-color: var(--color-electrico); background: var(--color-hueso); }
+  }
+  [aria-expanded='true'] :global(.ico-wa) { display: none; }
+  [aria-expanded='true'] :global(.ico-x) { display: block; }
+</style>
+
+<script>
+  import { wa } from '../data/sitio';
+  import { frenarScroll, soltarScroll } from '../scripts/scroll';
+
+  const selector = document.getElementById('selector') as HTMLDialogElement;
+  const tema = document.getElementById('selector-tema')!;
+  document.querySelectorAll<HTMLAnchorElement>('[data-elegir]').forEach((enlace) => {
+    enlace.setAttribute('aria-haspopup', 'dialog');
+    enlace.addEventListener('click', (e) => {
+      e.preventDefault();
+      tema.textContent = enlace.dataset.tema!;
+      selector.querySelectorAll<HTMLAnchorElement>('[data-numero]').forEach((a) => {
+        a.href = wa(a.dataset.numero!, enlace.dataset.mensaje!);
+      });
+      selector.showModal();
+      frenarScroll();
+    });
+  });
+  selector.addEventListener('close', soltarScroll);
+  selector.addEventListener('click', (e) => {
+    const r = selector.getBoundingClientRect();
+    const afuera = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    // Enter sobre un botón genera un click en (0,0): solo cuenta el fondo.
+    if ((e.target === selector && afuera) || (e.target as Element).closest('a')) selector.close();
+  });
+
+  const flotante = document.getElementById('flotante')!;
+  const boton = document.getElementById('flotante-boton')!;
+  const globo = document.getElementById('flotante-globo')!;
+  const abierto = () => globo.dataset.abierto === 'true';
+  const poner = (v: boolean) => {
+    globo.dataset.abierto = String(v);
+    boton.setAttribute('aria-expanded', String(v));
+  };
+  boton.addEventListener('click', () => poner(!abierto()));
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (abierto() && (!flotante.contains(t) || t.closest('a'))) poner(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && abierto()) { poner(false); boton.focus(); }
+  });
+
+  // Aparición al hacer scroll
+  const obs = new IntersectionObserver((entradas) => {
+    for (const e of entradas) if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('[data-aparece]').forEach((el) => obs.observe(el));
+</script>

@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Arco from './Arco.astro';
+import Icono from './Icono.astro';
+import { negocio, oficinas, ramos, wa, mensajeGeneral } from '../data/sitio';
+---
+<section class="oscuro relative overflow-hidden bg-marino py-20 text-plata lg:py-28">
+  <Arco parte="arriba" id="cierre" sobreOscuro class="pointer-events-none absolute -right-24 bottom-0 hidden w-[46rem] opacity-90 lg:block" />
+  <div class="marco relative">
+    <div class="max-w-[34rem]" data-aparece>
+      <h2 class="titulo">¿Ya tenés seguro? Mandanos tu póliza y la comparamos</h2>
+      <p class="mt-5 text-lg">Una foto alcanza para empezar. Si la que tenés te conviene, también te lo decimos.</p>
+      <a href={wa(oficinas[0].whatsapp, 'Hola RS Seguros, ya tengo seguro y quiero comparar mi póliza.')} data-elegir data-mensaje="Hola RS Seguros, ya tengo seguro y quiero comparar mi póliza." data-tema="Comparar mi póliza" target="_blank" rel="noopener" class="boton boton-claro mt-8 min-h-14 px-6">
+        <Icono n="whatsapp" class="size-5 text-electrico" />Comparar mi póliza
+      </a>
+    </div>
+  </div>
+</section>
+<footer class="bg-hueso pb-28 pt-14 text-[0.9375rem] lg:pb-14">
+  <div class="marco">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <Image src={logo} alt="RS Seguros" height={224} class="h-28 w-auto" />
+      <div>
+        <h3 class="text-base">Coberturas</h3>
+        <ul class="mt-2">{ramos.map((r) => <li><a href="#coberturas" class="inline-block py-1.5"><span class="subrayado">{r.nombre}</span></a></li>)}</ul>
+      </div>
+      {oficinas.map((o) => (
+        <div>
+          <h3 class="text-base">{o.nombre}</h3>
+          <ul class="mt-2">
+            <li><a href={o.mapa} target="_blank" rel="noopener" class="inline-block py-1.5"><span class="subrayado">{o.direccion}</span></a></li>
+            <li><a href={wa(o.whatsapp, mensajeGeneral)} target="_blank" rel="noopener" class="inline-block py-1.5"><span class="subrayado">WhatsApp {o.telefono}</span></a></li>
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class="mt-12 border-t border-linea pt-6 text-sm">
+      © {new Date().getFullYear()} {negocio.nombre}{negocio.matricula && `. Matrícula SSN ${negocio.matricula}`}
+    </p>
+  </div>
+</footer>

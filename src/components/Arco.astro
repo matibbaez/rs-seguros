@@ -1,0 +1,30 @@
+---
+// Las dos curvas del logo, redibujadas como vectores para usarlas en grande.
+interface Props { parte: 'arriba' | 'abajo'; id: string; class?: string; sobreOscuro?: boolean }
+const { parte, id, class: c, sobreOscuro = false } = Astro.props;
+// Sobre fondo marino las puntas se aclaran para que la curva no se pierda.
+const punta = sobreOscuro ? '#0A66C2' : '#07182E';
+---
+{parte === 'arriba' ? (
+  <svg class={c} viewBox="204 135 935 218" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${id}-a`} x1="204" y1="0" x2="1138" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color={punta} /><stop offset=".4" stop-color="#0A4DA8" /><stop offset=".62" stop-color="#7688A3" /><stop offset=".84" stop-color="#D5DAE2" /><stop offset="1" stop-color="#7C8798" />
+      </linearGradient>
+      <linearGradient id={`${id}-b`} x1="560" y1="180" x2="940" y2="350" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0A4DA8" /><stop offset=".45" stop-color="#0A4DA8" /><stop offset="1" stop-color={punta} />
+      </linearGradient>
+    </defs>
+    <path fill={`url(#${id}-a)`} d="M204 351C330 215 545 136 740 136c190 0 330 75 398 217h-129C935 228 800 166 634 175l-90 42C410 217 290 268 204 351Z" />
+    <path fill={`url(#${id}-b)`} d="M634 175c150 0 262 62 322 178H828C765 262 660 217 544 217Z" />
+  </svg>
+) : (
+  <svg class={c} viewBox="106 707 772 231" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${id}-c`} x1="120" y1="707" x2="560" y2="940" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0A66C2" /><stop offset=".55" stop-color="#0B2545" /><stop offset="1" stop-color="#0A4DA8" />
+      </linearGradient>
+    </defs>
+    <path fill={`url(#${id}-c)`} d="M106 707h121c78 108 200 176 350 184-140-20-246-86-311-184h96c68 102 174 156 303 156 76 0 146-18 212-51-110 82-232 125-362 125-180 0-318-90-409-230Z" />
+  </svg>
+)}

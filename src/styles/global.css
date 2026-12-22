@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Variable', 'Plus Jakarta Sans Variable', sans-serif;
+
+  --color-hueso: #f8fafc;
+  --color-noche: #07182e;
+  --color-marino: #0b2545;
+  --color-electrico: #0052cc;
+  --color-azul: #0a66c2;
+  --color-plata: #cbd5e1;
+  --color-acero: #94a3b8;
+  --color-texto: #46566c;
+  --color-linea: #dde4ed;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html { scroll-padding-top: 4.5rem; -webkit-text-size-adjust: 100%; }
+  @media (min-width: 64rem) { html { scroll-padding-top: 5rem; } }
+  [tabindex='-1']:focus { outline: none; }
+  body { @apply bg-hueso font-sans text-texto antialiased; font-size: 1.0625rem; line-height: 1.65; }
+  h1, h2, h3, .display { @apply font-display text-noche; font-stretch: 112%; font-weight: 640; letter-spacing: -0.028em; line-height: 1.06; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-electrico); color: #fff; }
+  :focus-visible { outline: 3px solid var(--color-electrico); outline-offset: 3px; border-radius: 6px; }
+  .oscuro :focus-visible, .oscuro:focus-visible { outline-color: #fff; }
+  .oscuro :is(h2, h3, .display) { color: #fff; }
+  button, label { cursor: pointer; }
+  [hidden] { display: none !important; }
+}
+
+/* Lenis ya bloquea el scroll al frenarse; sin esto la barra desaparece y la página salta. */
+html.lenis.lenis-stopped:not(.lenis-autoToggle) { overflow: visible; }
+
+@layer components {
+  .marco { @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8; }
+  .titulo { font-size: clamp(2rem, 4.1vw, 3.25rem); }
+
+  .boton {
+    @apply inline-flex min-h-12 whitespace-nowrap items-center justify-center gap-2.5 rounded-xl px-5 text-base font-semibold;
+    transition: transform 160ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+  .boton:active { transform: scale(0.97); }
+  .boton-azul { @apply bg-electrico text-white; }
+  .boton-claro { @apply bg-white text-noche; }
+  .boton-linea { @apply border border-acero/70 bg-transparent text-noche; }
+
+  .subrayado {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+    transition: background-size 260ms var(--ease-out);
+    padding-bottom: 3px;
+  }
+
+  .flecha { transition: transform 220ms var(--ease-out); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .boton-azul:hover { background: #0046b0; }
+    .boton-claro:hover { background: var(--color-plata); }
+    .boton-linea:hover { border-color: var(--color-noche); background: #fff; }
+    .subrayado:hover { background-size: 100% 1.5px; }
+    :is(a, button):hover > .flecha { transform: translateX(4px); }
+  }
+
+  /* Opciones del cotizador */
+  .opcion {
+    @apply flex min-h-12 items-center gap-2.5 rounded-xl border border-white/15 px-3.5 py-2.5 text-[0.9375rem] font-medium leading-tight text-plata;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+  }
+  .opcion:active { transform: scale(0.98); }
+  .opcion:has(:checked) { @apply border-white bg-white text-noche; }
+  .opcion:has(:checked) svg { color: var(--color-electrico); }
+  .opcion:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .opcion:not(:has(:checked)):hover { border-color: rgb(255 255 255 / 0.5); color: #fff; }
+  }
+
+  /* Tarjetas de cobertura */
+  .ramo { transition: border-color 220ms ease, box-shadow 320ms ease, transform 320ms var(--ease-out); }
+  .ramo .dibujo { transition: transform 500ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .ramo:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -26px rgb(7 24 46 / 0.4); }
+    .ramo:not(.oscuro):hover { border-color: var(--color-acero); }
+    .ramo:hover .dibujo { transform: translateX(6px); }
+  }
+
+  /* Selector de oficina */
+  .selector { opacity: 0; transform: translateY(16px); transition: opacity 180ms ease, transform 220ms var(--ease-out), display 220ms allow-discrete, overlay 220ms allow-discrete; }
+  .selector[open] { opacity: 1; transform: none; }
+  .selector::backdrop { background: rgb(7 24 46 / 0.6); opacity: 0; transition: opacity 200ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete; }
+  .selector[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .selector[open] { opacity: 0; transform: translateY(16px); }
+    .selector[open]::backdrop { opacity: 0; }
+  }
+
+  .globo { transform-origin: 100% 100%; transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 200ms; }
+  .globo[data-abierto='false'] { opacity: 0; transform: scale(0.95) translateY(6px); visibility: hidden; }
+}
+
+/* Entrada del hero: una sola vez, al cargar */
+@media (prefers-reduced-motion: no-preference) {
+  .entra { animation: subir 700ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  .traza { animation: trazar 1100ms var(--ease-in-out) both; animation-delay: var(--d, 0ms); }
+  .traza-inversa { animation: trazar-inversa 1100ms var(--ease-in-out) both; animation-delay: var(--d, 0ms); }
+  @keyframes subir { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes trazar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes trazar-inversa { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+
+  .js [data-aparece] { opacity: 0; transform: translateY(18px); transition: opacity 600ms ease, transform 700ms var(--ease-out); transition-delay: var(--d, 0ms); }
+  .js [data-aparece].visto { opacity: 1; transform: none; }
+
+  .js .hilos { clip-path: inset(0 100% 0 0); transition: clip-path 1200ms var(--ease-in-out) 250ms; }
+  .js .visto .hilos { clip-path: inset(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}

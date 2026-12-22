@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Hero from '../components/Hero.astro';
+import PorQue from '../components/PorQue.astro';
+import Coberturas from '../components/Coberturas.astro';
+import Companias from '../components/Companias.astro';
+import Sucursales from '../components/Sucursales.astro';
+import Preguntas from '../components/Preguntas.astro';
+import Pie from '../components/Pie.astro';
+import SelectorOficina from '../components/SelectorOficina.astro';
+---
+<Base
+  titulo="RS Seguros | Seguros en Berazategui y Quilmes"
+  descripcion="Seguros de auto, moto, hogar, comercio y accidentes personales. Comparamos seis compañías y te atendemos por WhatsApp o en Berazategui y Quilmes."
+>
+  <Encabezado />
+  <main id="contenido">
+    <Hero />
+    <PorQue />
+    <Coberturas />
+    <Companias />
+    <Sucursales />
+    <Preguntas />
+  </main>
+  <Pie />
+  <SelectorOficina />
+</Base>
