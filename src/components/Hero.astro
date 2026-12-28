@@ -1,20 +1,20 @@
 ---
 import Icono from './Icono.astro';
 import Arco from './Arco.astro';
-import { oficinas, ramos, wa } from '../data/sitio';
+import { negocio, oficinas, ramos, wa } from '../data/sitio';
 ---
 <section id="inicio" class="overflow-hidden">
   <div class="marco grid items-center gap-x-16 gap-y-10 pb-20 pt-10 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.12fr_1fr] lg:py-10">
     <div>
       <p class="entra inline-flex items-center gap-2 rounded-full border border-plata bg-white py-1.5 pl-3 pr-4 text-sm font-semibold text-marino">
         <Icono n="pin" class="size-4 text-electrico" />
-        Berazategui y Quilmes, Zona Sur
+        {negocio.aniosBerazategui} años en Berazategui
       </p>
       <h1 class="entra mt-6 text-[clamp(2.5rem,5.3vw,4.5rem)] leading-[1.01]" style="--d:60ms">
         Cuando pasa algo, te responde una persona.
       </h1>
       <p class="entra mt-6 max-w-[34rem] text-lg leading-relaxed lg:text-xl lg:leading-relaxed" style="--d:120ms">
-        Comparamos seis compañías para encontrar tu seguro y te acompañamos si tenés un siniestro. Por WhatsApp o en cualquiera de nuestras dos oficinas.
+        Comparamos seis compañías líderes para encontrar tu seguro y te acompañamos si tenés un siniestro. Por WhatsApp o en Berazategui y Quilmes.
       </p>
       <a href="#coberturas" class="entra mt-7 hidden items-center gap-2 font-semibold text-electrico lg:inline-flex" style="--d:180ms">
         <span class="subrayado">Ver qué cubre cada seguro</span><Icono n="flecha" class="flecha size-4.5" />

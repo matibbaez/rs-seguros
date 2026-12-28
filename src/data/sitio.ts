@@ -1,6 +1,8 @@
 // Datos del negocio. Todo lo que se edita seguido vive acá.
 export const negocio = {
   nombre: 'RS Seguros',
+  // Años de atención en la oficina de Berazategui.
+  aniosBerazategui: 20,
   // Matrícula SSN: al completarla aparece en el pie de página.
   matricula: '',
 };
